@@ -1,0 +1,24 @@
+# Alternative to 003_schedules.sql if you can't use pg_cron.
+# Copy to .github/workflows/verify-listings.yml in your repo, then add these
+# repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL, SUPABASE_ANON_KEY, CRON_SECRET
+name: Verify listings (nightly)
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # 03:17 UTC every night
+  workflow_dispatch:        # "Run workflow" button for testing
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call verify-listings
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "${{ secrets.SUPABASE_URL }}/functions/v1/verify-listings" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "x-cron-secret: ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
